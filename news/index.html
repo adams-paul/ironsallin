@@ -30,7 +30,7 @@
 
   <hr>
 
-  <h2>News</h2>
+  <h1>News</h1>
 
   <main id="feed-container">
     <p id="status">Loading...</p>
@@ -45,6 +45,14 @@
         .replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
         .replace(/\s{2,}/g, ' ')
         .trim();
+    }
+
+    function makeSlug(str) {
+      return 'story-' + cleanTitle(str)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60);
     }
 
     function escHtml(str) {
@@ -211,6 +219,7 @@
 
           const heading = document.createElement('h2');
           heading.className = 'item-title';
+          heading.id = makeSlug(item.title);
           heading.textContent = item.title;
           article.appendChild(heading);
 
@@ -241,6 +250,14 @@
           container.appendChild(article);
           container.appendChild(document.createElement('hr'));
         });
+
+        // Scroll to specific story if arrived via anchor link (e.g. /news#story-...)
+        if (window.location.hash) {
+          const target = document.getElementById(window.location.hash.slice(1));
+          if (target) {
+            setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+          }
+        }
 
       } catch (err) {
         container.innerHTML = '<p>Failed to load feed: ' + err.message + '</p>';
