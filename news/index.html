@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/iai-logo.png">
+  <title>News | Irons All In</title>
+  <meta name="description" content="Latest West Ham United news and updates feed from Irons All In.">
+  <link rel="canonical" href="https://ironsallin.pages.dev/news">
+  <meta property="og:title" content="News | Irons All In">
+  <meta property="og:description" content="Latest West Ham United news and updates feed from Irons All In.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ironsallin.pages.dev/news">
+  <meta property="og:image" content="https://ironsallin.pages.dev/iai-logo.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div style="text-align:right; padding:4px 8px;">
+    <a href="/news" style="margin-right: 12px;">News</a>
+    <a href="/features" style="margin-right: 12px;">Features</a>
+    <a href="https://linktr.ee/ironsallin" target="_blank" rel="noopener noreferrer" style="margin-right: 12px;">Links</a>
+    <a href="https://feedserve.adams-paul.workers.dev/ironsallin" target="_blank" rel="noopener noreferrer">RSS</a> 
+    <span class="rss-help">(<a href="https://pauladams.neocities.org/articles/wtf-is-an-rss-feed" target="_blank" rel="noopener noreferrer">?</a>)</span>
+  </div>
+
+  <header>
+    <a href="/"><img src="/iai-logo.png" alt="Irons All In Logo" class="site-logo"></a>
+  </header>
+
+  <hr>
+
+  <h2>News</h2>
+
+  <main id="feed-container">
+    <p id="status">Loading...</p>
+  </main>
+
+  <script>
+    const PRIMARY_URL = 'https://feedserve.adams-paul.workers.dev/ironsallin?format=json';
+    const FALLBACK_URL = 'https://feedgate.adams-paul.workers.dev/ironsallin';
+
+    function cleanTitle(str) {
+      return String(str || 'No Title')
+        .replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function linkify(str) {
+      return escHtml(str).replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+    }
+
+    function formatContent(rawHtml) {
+      if (!rawHtml) return '';
+      let text = String(rawHtml)
+        .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, ' ')
+        .replace(/<(script|style|title)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<[^>]*>/g, ' ');
+
+      text = text.replace(/[ \t]+/g, ' ').trim();
+      const sourcesMatch = text.match(/\bSources\b\s*:?\s*(?=(?:[^.!?\n\r]+:\s*)?https?:\/\/)/i);
+
+      let bodyText = text;
+      let sourcesSection = '';
+
+      if (sourcesMatch) {
+        bodyText = text.substring(0, sourcesMatch.index).trim();
+        sourcesSection = text.substring(sourcesMatch.index + sourcesMatch[0].length).trim();
+      }
+
+      let html = `<p>${linkify(bodyText)}</p>`;
+
+      if (sourcesSection) {
+        html += `<h3>Sources</h3>`;
+        const sourceRegex = /((?:(?!https?:\/\/)[^])*?)\s*(https?:\/\/[^\s<]+)/gi;
+        const sourceItems = [];
+        let match;
+
+        while ((match = sourceRegex.exec(sourcesSection)) !== null) {
+          let name = match[1].replace(/[:\s]+$/, '').trim();
+          const url = match[2].trim();
+          if (!url) continue;
+
+          if (name) {
+            sourceItems.push(`<p><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(name)}</a></p>`);
+          } else {
+            sourceItems.push(`<p><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(url)}</a></p>`);
+          }
+        }
+
+        if (sourceItems.length > 0) {
+          html += sourceItems.join('');
+        } else {
+          html += `<p>${linkify(sourcesSection).replace(/\n+/g, '<br>')}</p>`;
+        }
+      }
+
+      return html;
+    }
+
+    function extractImage(item, rawHtml) {
+      if (item && (item.imageUrl || item.image || item.thumbnail)) {
+        return item.imageUrl || item.image || item.thumbnail;
+      }
+      if (rawHtml) {
+        const match = rawHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (match && match[1]) return match[1];
+      }
+      return '';
+    }
+
+    function formatDate(str) {
+      if (!str) return '';
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-GB', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+    }
+
+    async function fetchFeedData() {
+      try {
+        const res = await fetch(PRIMARY_URL);
+        if (res.ok) {
+          const text = await res.text();
+          if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
+            const data = JSON.parse(text);
+            const items = Array.isArray(data) ? data : (data.items || []);
+            if (items.length > 0) return { type: 'json', items };
+          }
+        }
+      } catch (e) {
+        console.warn('Primary fetch failed, using fallback feed...', e);
+      }
+
+      const fallbackRes = await fetch(FALLBACK_URL);
+      if (!fallbackRes.ok) throw new Error('HTTP ' + fallbackRes.status + ' from fallback feed');
+      const text = await fallbackRes.text();
+      return { type: 'xml', text };
+    }
+
+    async function loadFeed() {
+      const container = document.getElementById('feed-container');
+
+      try {
+        const feedData = await fetchFeedData();
+        let items = [];
+
+        if (feedData.type === 'json') {
+          items = feedData.items.map(it => {
+            const rawHtml = it.content_html || it.content || it.summary || it.description || '';
+            return {
+              title: cleanTitle(it.title),
+              date: formatDate(it.date_published || it.pubDate),
+              image: extractImage(it, rawHtml),
+              rawContent: rawHtml
+            };
+          });
+        } else {
+          const parser = new DOMParser();
+          const xml = parser.parseFromString(feedData.text, 'text/xml');
+          const entries = xml.querySelectorAll('item, entry');
+
+          entries.forEach(entry => {
+            const rawTitle = entry.querySelector('title')?.textContent || '';
+            const rawDate = entry.querySelector('pubDate, published, updated, date')?.textContent || '';
+            const rawContent = 
+              entry.getElementsByTagName('content:encoded')[0]?.textContent ||
+              entry.querySelector('content')?.textContent ||
+              entry.querySelector('description')?.textContent || '';
+
+            const mediaTag = entry.querySelector('media\\:content, content, enclosure[type*="image"]');
+            const mediaThumb = entry.querySelector('media\\:thumbnail');
+            let imgUrl = mediaTag?.getAttribute('url') || mediaThumb?.getAttribute('url') || '';
+            if (!imgUrl) imgUrl = extractImage(null, rawContent);
+
+            items.push({
+              title: cleanTitle(rawTitle),
+              date: formatDate(rawDate),
+              image: imgUrl,
+              rawContent: rawContent
+            });
+          });
+        }
+
+        if (items.length === 0) {
+          container.innerHTML = '<p>No items found.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+
+        items.forEach(item => {
+          const article = document.createElement('article');
+          if (item.image) article.classList.add('has-image');
+
+          const heading = document.createElement('h2');
+          heading.className = 'item-title';
+          heading.textContent = item.title;
+          article.appendChild(heading);
+
+          if (item.date) {
+            const dateP = document.createElement('p');
+            dateP.className = 'item-date';
+            dateP.textContent = item.date;
+            article.appendChild(dateP);
+          }
+
+          if (item.image) {
+            const imgDiv = document.createElement('div');
+            imgDiv.className = 'item-image';
+            const img = document.createElement('img');
+            img.src = item.image;
+            img.alt = item.title;
+            imgDiv.appendChild(img);
+            article.appendChild(imgDiv);
+          }
+
+          if (item.rawContent) {
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'item-content';
+            contentDiv.innerHTML = formatContent(item.rawContent);
+            article.appendChild(contentDiv);
+          }
+
+          container.appendChild(article);
+          container.appendChild(document.createElement('hr'));
+        });
+
+      } catch (err) {
+        container.innerHTML = '<p>Failed to load feed: ' + err.message + '</p>';
+      }
+    }
+
+    loadFeed();
+  </script>
+  <script src="/track.js"></script>
+</body>
+</html>

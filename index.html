@@ -4,48 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/iai-logo.png">
-  <title>Irons All In | West Ham United News &amp; Articles</title>
-  <meta name="description" content="Irons All In — West Ham United news feed, links, and in-depth historical articles.">
+  <title>Irons All In | West Ham United News &amp; Features</title>
+  <meta name="description" content="Irons All In — West Ham United news feed, features, and links.">
   <link rel="canonical" href="https://ironsallin.pages.dev/">
   <meta property="og:title" content="Irons All In">
-  <meta property="og:description" content="West Ham United news feed, links, and in-depth historical articles.">
+  <meta property="og:description" content="West Ham United news feed, features, and links.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ironsallin.pages.dev/">
   <meta property="og:image" content="https://ironsallin.pages.dev/iai-logo.png">
-  
-  <!-- Universal font loaded across all devices -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div style="text-align:right; padding:4px 8px;">
-  <a href="/features" style="margin-right: 12px;">Features</a>
-  <a href="https://linktr.ee/ironsallin" target="_blank" rel="noopener noreferrer" style="margin-right: 12px;">Links</a>
-  <a href="https://feedserve.adams-paul.workers.dev/ironsallin" target="_blank" rel="noopener noreferrer">RSS</a>
-  <span class="rss-help">(<a href="https://pauladams.neocities.org/articles/wtf-is-an-rss-feed" target="_blank" rel="noopener noreferrer">?</a>)</span>
-</div>
+
+  <div style="text-align:right; padding:4px 8px;">
+    <a href="/news" style="margin-right: 12px;">News</a>
+    <a href="/features" style="margin-right: 12px;">Features</a>
+    <a href="https://linktr.ee/ironsallin" target="_blank" rel="noopener noreferrer" style="margin-right: 12px;">Links</a>
+    <a href="https://feedserve.adams-paul.workers.dev/ironsallin" target="_blank" rel="noopener noreferrer">RSS</a> 
+    <span class="rss-help">(<a href="https://pauladams.neocities.org/articles/wtf-is-an-rss-feed" target="_blank" rel="noopener noreferrer">?</a>)</span>
+  </div>
 
   <header>
-    <img
-      src="iai-logo.png"
-      onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='https://raw.githubusercontent.com/adams-paul/ironsallin/main/iai-logo.png';}else if(this.dataset.tried==1){this.dataset.tried=2;this.src='https://raw.githubusercontent.com/adams-paul/ironsallin/master/iai-logo.png';}" 
-      alt="Irons All In Logo" 
-      class="site-logo">
+    <a href="/"><img src="/iai-logo.png" alt="Irons All In Logo" class="site-logo"></a>
   </header>
 
   <hr>
 
-  <main id="feed-container">
-    <p id="status">Loading...</p>
+  <main>
+    <!-- 1. News Section (3 items, titles only, heading links to /news) -->
+    <section>
+      <h2><a href="/news">News</a></h2>
+      <div id="home-news">
+        <p>Loading news...</p>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 2. Features Section (2 items, titles only, titles link direct to articles) -->
+    <section>
+      <h2><a href="/features">Features</a></h2>
+      <div class="features-list">
+        <p><a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">Vic Watson and the best £50 West Ham ever spent</a></p>
+        <p><a href="/features/finding-fortune-west-hams-2015-16-season">Finding Fortune? West Ham’s 2015-16 season</a></p>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 3. Shirts Section (2 most recent items from eBay feed) -->
+    <section>
+      <h2>Shirts</h2>
+      <div id="home-shirts">
+        <p>Loading shirts...</p>
+      </div>
+    </section>
   </main>
 
   <script>
-    const PRIMARY_URL = 'https://feedserve.adams-paul.workers.dev/ironsallin?format=json';
-    const FALLBACK_URL = 'https://feedgate.adams-paul.workers.dev/ironsallin';
-
     function cleanTitle(str) {
       return String(str || 'No Title')
         .replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
@@ -53,229 +69,103 @@
         .trim();
     }
 
-    function escHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function linkify(str) {
-      return escHtml(str).replace(
-        /(https?:\/\/[^\s<]+)/g,
-        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-      );
-    }
-
-    // Formats body text, puts 'Sources' in h3, and renders source names as clickable links
-    function formatContent(rawHtml) {
-      if (!rawHtml) return '';
-
-      // Clean tags while preserving text
-      let text = String(rawHtml)
-        .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, ' ')
-        .replace(/<(script|style|title)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/p>/gi, '\n\n')
-        .replace(/<[^>]*>/g, ' ');
-
-      // Normalize spaces
-      text = text.replace(/[ \t]+/g, ' ').trim();
-
-      // Only match "Sources" when directly followed by links (ignores mid-sentence words like "according to sources.")
-      const sourcesMatch = text.match(/\bSources\b\s*:?\s*(?=(?:[^.!?\n\r]+:\s*)?https?:\/\/)/i);
-
-      let bodyText = text;
-      let sourcesSection = '';
-
-      if (sourcesMatch) {
-        bodyText = text.substring(0, sourcesMatch.index).trim();
-        sourcesSection = text.substring(sourcesMatch.index + sourcesMatch[0].length).trim();
-      }
-
-      let html = `<p>${linkify(bodyText)}</p>`;
-
-      if (sourcesSection) {
-        html += `<h3>Sources</h3>`;
-
-        // Regex captures: Group 1 = Source Name, Group 2 = URL
-        const sourceRegex = /((?:(?!https?:\/\/)[^])*?)\s*(https?:\/\/[^\s<]+)/gi;
-        const sourceItems = [];
-        let match;
-
-        while ((match = sourceRegex.exec(sourcesSection)) !== null) {
-          // Strip any trailing colons or excess whitespace from the source name
-          let name = match[1].replace(/[:\s]+$/, '').trim();
-          const url = match[2].trim();
-          if (!url) continue;
-
-          if (name) {
-            // Renders the clean source name (e.g. "The West Ham Way") as the clickable link
-            sourceItems.push(`<p><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(name)}</a></p>`);
-          } else {
-            sourceItems.push(`<p><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(url)}</a></p>`);
-          }
-        }
-
-        if (sourceItems.length > 0) {
-          html += sourceItems.join('');
-        } else {
-          html += `<p>${linkify(sourcesSection).replace(/\n+/g, '<br>')}</p>`;
-        }
-      }
-
-      return html;
-    }
-
-    function extractImage(item, rawHtml) {
-      if (item && (item.imageUrl || item.image || item.thumbnail)) {
-        return item.imageUrl || item.image || item.thumbnail;
-      }
-      if (rawHtml) {
-        const match = rawHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
-        if (match && match[1]) return match[1];
-      }
-      return '';
-    }
-
-    function formatDate(str) {
-      if (!str) return '';
-      const d = new Date(str);
-      if (isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('en-GB', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
-      });
-    }
-
-    async function fetchFeedData() {
-      // 1. Try FeedServe JSON
+    // Load 3 most recent news titles
+    async function loadHomeNews() {
+      const el = document.getElementById('home-news');
       try {
-        const res = await fetch(PRIMARY_URL);
-        if (res.ok) {
-          const text = await res.text();
-          if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
-            const data = JSON.parse(text);
-            const items = Array.isArray(data) ? data : (data.items || []);
-            if (items.length > 0) return { type: 'json', items };
-          }
-        }
-      } catch (e) {
-        console.warn('Primary fetch failed, using fallback feed...', e);
-      }
-
-      // 2. Fallback to FeedGate
-      const fallbackRes = await fetch(FALLBACK_URL);
-      if (!fallbackRes.ok) throw new Error('HTTP ' + fallbackRes.status + ' from fallback feed');
-      const text = await fallbackRes.text();
-      return { type: 'xml', text };
-    }
-
-    async function loadFeed() {
-      const container = document.getElementById('feed-container');
-
-      try {
-        const feedData = await fetchFeedData();
         let items = [];
+        try {
+          const res = await fetch('https://feedserve.adams-paul.workers.dev/ironsallin?format=json');
+          if (res.ok) {
+            const data = await res.json();
+            items = data.items || [];
+          }
+        } catch (e) {}
 
-        if (feedData.type === 'json') {
-          items = feedData.items.map(it => {
-            const rawHtml = it.content_html || it.content || it.summary || it.description || '';
-            return {
-              title: cleanTitle(it.title),
-              date: formatDate(it.date_published || it.pubDate),
-              image: extractImage(it, rawHtml),
-              rawContent: rawHtml
-            };
-          });
-        } else {
-          const parser = new DOMParser();
-          const xml = parser.parseFromString(feedData.text, 'text/xml');
-          const entries = xml.querySelectorAll('item, entry');
-
-          entries.forEach(entry => {
-            const rawTitle = entry.querySelector('title')?.textContent || '';
-            const rawDate = entry.querySelector('pubDate, published, updated, date')?.textContent || '';
-            
-            const rawContent = 
-              entry.getElementsByTagName('content:encoded')[0]?.textContent ||
-              entry.querySelector('content')?.textContent ||
-              entry.querySelector('description')?.textContent || '';
-
-            const mediaTag = entry.querySelector('media\\:content, content, enclosure[type*="image"]');
-            const mediaThumb = entry.querySelector('media\\:thumbnail');
-            let imgUrl = mediaTag?.getAttribute('url') || mediaThumb?.getAttribute('url') || '';
-            
-            if (!imgUrl) {
-              imgUrl = extractImage(null, rawContent);
-            }
-
+        if (!items.length) {
+          const fb = await fetch('https://feedgate.adams-paul.workers.dev/ironsallin');
+          const xml = new DOMParser().parseFromString(await fb.text(), 'text/xml');
+          xml.querySelectorAll('item, entry').forEach(entry => {
             items.push({
-              title: cleanTitle(rawTitle),
-              date: formatDate(rawDate),
-              image: imgUrl,
-              rawContent: rawContent
+              title: entry.querySelector('title')?.textContent || '',
+              link: entry.querySelector('link')?.getAttribute('href') || entry.querySelector('link')?.textContent || ''
             });
           });
         }
 
-        if (items.length === 0) {
-          container.innerHTML = '<p>No items found.</p>';
+        const top3 = items.slice(0, 3);
+        if (!top3.length) {
+          el.innerHTML = '<p>No news available.</p>';
           return;
         }
 
-        container.innerHTML = '';
-
-        items.forEach(item => {
-          const article = document.createElement('article');
-          if (item.image) article.classList.add('has-image');
-
-          // Title
-          const heading = document.createElement('h2');
-          heading.className = 'item-title';
-          heading.textContent = item.title;
-          article.appendChild(heading);
-
-          // Date
-          if (item.date) {
-            const dateP = document.createElement('p');
-            dateP.className = 'item-date';
-            dateP.textContent = item.date;
-            article.appendChild(dateP);
+        el.innerHTML = '';
+        top3.forEach(item => {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = item.url || item.link || '/news';
+          if (item.url || item.link) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
           }
-
-          // Image
-          if (item.image) {
-            const imgDiv = document.createElement('div');
-            imgDiv.className = 'item-image';
-            const img = document.createElement('img');
-            img.src = item.image;
-            img.alt = item.title;
-            imgDiv.appendChild(img);
-            article.appendChild(imgDiv);
-          }
-
-          // Content with 'Sources' in <h3> and clickable source names
-          if (item.rawContent) {
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'item-content';
-            contentDiv.innerHTML = formatContent(item.rawContent);
-            article.appendChild(contentDiv);
-          }
-
-          container.appendChild(article);
-          container.appendChild(document.createElement('hr'));
+          a.textContent = cleanTitle(item.title);
+          p.appendChild(a);
+          el.appendChild(p);
         });
-
       } catch (err) {
-        container.innerHTML = '<p>Failed to load feed: ' + err.message + '</p>';
+        el.innerHTML = '<p><a href="/news">View all recent news &rarr;</a></p>';
       }
     }
 
-    loadFeed();
-  </script>
+    // Load 2 most recent shirts from iai-ebay feed
+    async function loadHomeShirts() {
+      const el = document.getElementById('home-shirts');
+      try {
+        const res = await fetch('https://feedgen.adams-paul.workers.dev/iai-ebay');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let items = [];
 
+        if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
+          const data = JSON.parse(text);
+          items = Array.isArray(data) ? data : (data.items || []);
+        } else {
+          const xml = new DOMParser().parseFromString(text, 'text/xml');
+          xml.querySelectorAll('item, entry').forEach(entry => {
+            const linkTag = entry.querySelector('link');
+            const link = linkTag?.getAttribute('href') || linkTag?.textContent || '#';
+            items.push({
+              title: entry.querySelector('title')?.textContent || 'Shirt',
+              link: link
+            });
+          });
+        }
+
+        const top2 = items.slice(0, 2);
+        if (!top2.length) {
+          el.innerHTML = '<p>No shirts available at the moment.</p>';
+          return;
+        }
+
+        el.innerHTML = '';
+        top2.forEach(item => {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = item.url || item.link || '#';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = cleanTitle(item.title);
+          p.appendChild(a);
+          el.appendChild(p);
+        });
+      } catch (err) {
+        el.innerHTML = '<p>Unable to load shirts right now.</p>';
+      }
+    }
+
+    loadHomeNews();
+    loadHomeShirts();
+  </script>
   <script src="/track.js"></script>
 </body>
 </html>
