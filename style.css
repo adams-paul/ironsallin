@@ -1,0 +1,236 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+/* ── Base / Reset ── */
+body {
+  background-color: #FFFDFB;
+  color: #222;
+  font-family: 'Inter', sans-serif;
+  margin: 20px;
+  line-height: 1.6;
+}
+
+p, a, li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ── Links ── */
+a {
+  color: #083460;
+}
+
+a:visited {
+  color: #a5cadbff;
+}
+
+/* ── Typography & Headings ── */
+h1, h2, h3 {
+  color: #6e1c1c;
+  font-weight: 500;
+}
+
+h1 {
+  font-size: 1.6em;
+  font-weight: 600;
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-size: 1.3em;
+  margin-top: 28px;
+}
+
+h3 {
+  font-size: 1.1em;
+  margin-top: 20px;
+  margin-bottom: 0.4em;
+}
+
+/* ── Shared UI Elements ── */
+.site-logo {
+  width: 17.5%;
+  margin: 12px 0 16px 0;
+  display: block;
+}
+
+.rss-help {
+  color: #a5cadbff;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #a5cadbff;
+  margin: 24px 0;
+}
+
+/* ── Home Page Feed Layout ── */
+.item-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 12px 0;
+}
+
+@media (min-width: 768px) {
+  article.has-image {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  article.has-image .item-title {
+    grid-column: 1 / -1;
+  }
+
+  article.has-image .item-date {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0 0 10px 0;
+  }
+
+  article.has-image .item-content {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  article.has-image .item-image {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin: 0;
+  }
+
+  article.has-image .item-image img {
+    margin: 0;
+  }
+
+  article.has-image hr {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 24px 0 0 0;
+  }
+}
+
+/* ── Articles Directory Page ── */
+.article-item {
+  margin-bottom: 24px;
+}
+
+.article-item h3 {
+  margin-bottom: 4px;
+}
+
+.article-item h3 a {
+  text-decoration: none;
+}
+
+.article-item h3 a:hover {
+  text-decoration: underline;
+}
+
+.article-date, .post-date {
+  color: #666;
+  font-size: 0.9em;
+  margin: 4px 0;
+}
+
+/* ── Individual Article Layout (Vic Watson, etc.) ── */
+.post-image {
+  width: 100%;
+  max-width: 375px;
+  height: auto;
+  display: block;
+  margin: 16px 0;
+}
+
+.article-header-grid {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  .article-header-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    column-gap: 32px;
+    align-items: center;
+  }
+  .article-header-grid h1 {
+    margin: 0;
+  }
+  .article-header-grid .post-image {
+    margin: 0 0 0 auto;
+  }
+}
+
+.references {
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+.references ol {
+  padding-left: 20px;
+}
+
+.references li {
+  margin-bottom: 6px;
+}
+
+/* ── FeedServe Landing Page Elements ── */
+h2.section-heading {
+  font-size: 1.2em;
+  margin-top: 36px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #a5cadbff;
+  background: none;
+}
+
+.sub-note {
+  font-size: 0.9em;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.sub-box {
+  background: #fff;
+  border: 1px solid #a5cadbff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sub-box code {
+  flex-grow: 1;
+  word-break: break-all;
+  font-family: monospace;
+  font-size: 0.9em;
+  color: #6e1c1c;
+  background: #fff8f3;
+  padding: 4px 8px;
+}
+
+.sub-box button {
+  background: #083460;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85em;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.sub-box button:hover {
+  background: #062340;
+}
+
+li h4 {
+  color: #666;
+  font-weight: 400;
+  font-size: 0.8em;
+  margin: 2px 0 8px 0;
+}
