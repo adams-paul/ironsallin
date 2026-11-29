@@ -48,10 +48,18 @@ h3 {
 }
 
 /* ── Shared UI Elements ── */
+/* Logo: full width on mobile, 17.5% on desktop */
 .site-logo {
-  width: 17.5%;
+  width: 100%;
+  height: auto;
   margin: 12px 0 16px 0;
   display: block;
+}
+
+@media (min-width: 768px) {
+  .site-logo {
+    width: 17.5%;
+  }
 }
 
 .rss-help {

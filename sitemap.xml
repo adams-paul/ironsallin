@@ -6,12 +6,12 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ironsallin.pages.dev/articles</loc>
+    <loc>https://ironsallin.pages.dev/features</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ironsallin.pages.dev/articles/vic-watson-and-the-best-50-west-ham-ever-spent</loc>
+    <loc>https://ironsallin.pages.dev/features/vic-watson-and-the-best-50-west-ham-ever-spent</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
