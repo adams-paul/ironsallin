@@ -79,6 +79,12 @@ h2 a:hover {
   display: block;
 }
 
+/* Home page news image (50% bigger) */
+#home-news .col-right img {
+  width: 85%;
+  max-width: 330px;
+}
+
 /* Shirts page items (no divider lines, images hugging middle) */
 .shirt-item {
   display: flex;
@@ -119,6 +125,12 @@ h2 a:hover {
   .section-grid .col-right img {
     width: 100%;
     max-width: 220px;
+  }
+
+  /* Home page news image on desktop (50% bigger) */
+  #home-news .col-right img {
+    width: 100%;
+    max-width: 330px;
   }
 
   .shirt-item {
