@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ironsallin.pages.dev/shirts</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ironsallin.pages.dev/features/vic-watson-and-the-best-50-west-ham-ever-spent</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

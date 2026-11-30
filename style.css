@@ -57,31 +57,51 @@ h2 a:hover {
   text-decoration: underline;
 }
 
-/* Home page Shirts grid */
-.shirts-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  margin-top: 12px;
+/* Shirts 2-column layout (Left: text, Right: image at 70% size) */
+.shirt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #a5cadbff;
+}
+
+.shirt-item:last-child {
+  border-bottom: none;
+}
+
+.shirt-text p {
+  margin: 0 0 6px 0;
+}
+
+.shirt-image img {
+  width: 70%;
+  max-width: 196px;
+  height: auto;
+  display: block;
 }
 
 @media (min-width: 768px) {
-  .shirts-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
+  .shirt-item {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    column-gap: 28px;
+    align-items: center;
   }
-}
 
-.shirt-card img {
-  width: 100%;
-  max-width: 280px;
-  height: auto;
-  display: block;
-  margin-bottom: 8px;
-}
+  .shirt-text {
+    grid-column: 1;
+  }
 
-.shirt-card p {
-  margin: 0;
+  .shirt-image {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .shirt-image img {
+    width: 100%;
+    max-width: 196px;
+  }
 }
 
 h3 {
