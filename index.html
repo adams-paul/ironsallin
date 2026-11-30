@@ -42,12 +42,26 @@
 
     <hr>
 
-    <!-- 2. Features Section (2 items, titles only, titles link direct to articles) -->
+    <!-- 2. Features Section -->
     <section>
       <h2><a href="/features">Features</a></h2>
       <div class="features-list">
-        <p><a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">Vic Watson and the best £50 West Ham ever spent</a></p>
-        <p><a href="/features/finding-fortune-west-hams-2015-16-season">Finding Fortune? West Ham’s 2015-16 season</a></p>
+        <!-- 1st Feature: Title left, Image right -->
+        <div class="lead-item">
+          <div class="lead-text">
+            <p><a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">Vic Watson and the best £50 West Ham ever spent</a></p>
+          </div>
+          <div class="lead-image">
+            <a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">
+              <img src="/features/vic-watson-and-the-best-50-west-ham-ever-spent/vic-watson.jpg" alt="Vic Watson">
+            </a>
+          </div>
+        </div>
+
+        <!-- 2nd Feature: Title only (no image) -->
+        <div class="sub-items">
+          <p><a href="/features/finding-fortune-west-hams-2015-16-season">Finding Fortune? West Ham's 2015-16 season</a></p>
+        </div>
       </div>
     </section>
 
@@ -121,15 +135,55 @@
         }
 
         el.innerHTML = '';
-        top3.forEach(item => {
-          const title = cleanTitle(item.title);
-          const p = document.createElement('p');
-          const a = document.createElement('a');
-          a.href = '/news#' + makeSlug(title);
-          a.textContent = title;
-          p.appendChild(a);
-          el.appendChild(p);
-        });
+
+        // 1st item: Title left, Image right
+        const first = top3[0];
+        const firstTitle = cleanTitle(first.title);
+        const firstSlug = '/news#' + makeSlug(firstTitle);
+
+        const leadRow = document.createElement('div');
+        leadRow.className = 'lead-item';
+
+        const leadText = document.createElement('div');
+        leadText.className = 'lead-text';
+        const p1 = document.createElement('p');
+        const a1 = document.createElement('a');
+        a1.href = firstSlug;
+        a1.textContent = firstTitle;
+        p1.appendChild(a1);
+        leadText.appendChild(p1);
+        leadRow.appendChild(leadText);
+
+        if (first.image) {
+          const leadImg = document.createElement('div');
+          leadImg.className = 'lead-image';
+          const imgLink = document.createElement('a');
+          imgLink.href = firstSlug;
+          const img = document.createElement('img');
+          img.src = first.image;
+          img.alt = firstTitle;
+          imgLink.appendChild(img);
+          leadImg.appendChild(imgLink);
+          leadRow.appendChild(leadImg);
+        }
+
+        el.appendChild(leadRow);
+
+        // Remaining 2 items: Titles only (no image)
+        if (top3.length > 1) {
+          const subDiv = document.createElement('div');
+          subDiv.className = 'sub-items';
+          top3.slice(1).forEach(item => {
+            const title = cleanTitle(item.title);
+            const p = document.createElement('p');
+            const a = document.createElement('a');
+            a.href = '/news#' + makeSlug(title);
+            a.textContent = title;
+            p.appendChild(a);
+            subDiv.appendChild(p);
+          });
+          el.appendChild(subDiv);
+        }
       } catch (err) {
         el.innerHTML = '<p><a href="/news">View all recent news &rarr;</a></p>';
       }

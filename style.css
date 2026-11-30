@@ -95,12 +95,58 @@ h2 a:hover {
 
   .shirt-image {
     grid-column: 2;
-    justify-self: end;
+    justify-self: start; /* Hugs the middle of the page */
   }
 
   .shirt-image img {
     width: 100%;
     max-width: 196px;
+  }
+
+  /* Lead item (title left, image right hugging the middle) */
+  .lead-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .lead-image img {
+    width: 70%;
+    max-width: 220px;
+    height: auto;
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .lead-item {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      column-gap: 28px;
+      align-items: center;
+    }
+
+    .lead-text {
+      grid-column: 1;
+    }
+
+    .lead-image {
+      grid-column: 2;
+      justify-self: start; /* Hugs the middle */
+    }
+
+    .lead-image img {
+      width: 100%;
+      max-width: 220px;
+    }
+  }
+
+  .sub-items {
+    margin-top: 8px;
+  }
+
+  .sub-items p {
+    margin: 8px 0;
   }
 }
 
