@@ -19,8 +19,9 @@
   <div style="text-align:right; padding:4px 8px;">
     <a href="/news" style="margin-right: 12px;">News</a>
     <a href="/features" style="margin-right: 12px;">Features</a>
+    <a href="/shirts" style="margin-right: 12px;">Shirts</a>
     <a href="https://linktr.ee/ironsallin" target="_blank" rel="noopener noreferrer" style="margin-right: 12px;">Links</a>
-    <a href="https://feedserve.adams-paul.workers.dev/ironsallin" target="_blank" rel="noopener noreferrer">RSS</a> 
+    <a href="https://feedserve.adams-paul.workers.dev/ironsallin" target="_blank" rel="noopener noreferrer">RSS</a>
     <span class="rss-help">(<a href="https://pauladams.neocities.org/articles/wtf-is-an-rss-feed" target="_blank" rel="noopener noreferrer">?</a>)</span>
   </div>
 
@@ -54,8 +55,8 @@
 
     <!-- 3. Shirts Section (2 most recent items from eBay feed) -->
     <section>
-      <h2>Shirts</h2>
-      <div id="home-shirts">
+      <h2><a href="/shirts">Shirts</a></h2>
+      <div id="shirts-feed" data-limit="2">
         <p>Loading shirts...</p>
       </div>
     </section>
@@ -134,116 +135,9 @@
       }
     }
 
-    // Load 2 most recent shirts with images from iai-ebay feed
-    async function loadHomeShirts() {
-      const el = document.getElementById('home-shirts');
-      try {
-        const res = await fetch('https://feedgen.adams-paul.workers.dev/iai-ebay');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rawText = await res.text();
-        let items = [];
-
-        if (rawText.trim().startsWith('{') || rawText.trim().startsWith('[')) {
-          const data = JSON.parse(rawText);
-          const rawItems = Array.isArray(data) ? data : (data.items || []);
-          items = rawItems.map(it => ({
-            title: cleanTitle(it.title),
-            link: it.url || it.link || '#',
-            image: it.imageUrl || it.image || it.thumbnail || extractImgFromStr(it.content_html || it.description || it.summary || '')
-          }));
-        } else {
-          // Sanitize stray unescaped & characters so strict XML parsing doesn't stop after item 1
-          const safeXml = rawText.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&' + 'amp;');
-          const xml = new DOMParser().parseFromString(safeXml, 'text/xml');
-          const entries = xml.querySelectorAll('item, entry');
-
-          entries.forEach(entry => {
-            const linkTag = entry.querySelector('link');
-            const link = linkTag?.getAttribute('href') || linkTag?.textContent || '#';
-            const rawDesc = entry.getElementsByTagName('content:encoded')[0]?.textContent ||
-                            entry.querySelector('content')?.textContent ||
-                            entry.querySelector('description, summary')?.textContent || '';
-
-            const mediaTag = entry.querySelector('media\\:content, content, enclosure[type*="image"]');
-            const mediaThumb = entry.querySelector('media\\:thumbnail');
-            let imgUrl = mediaTag?.getAttribute('url') || mediaThumb?.getAttribute('url') || '';
-            if (!imgUrl) imgUrl = extractImgFromStr(rawDesc);
-
-            items.push({
-              title: cleanTitle(entry.querySelector('title')?.textContent || 'Shirt'),
-              link: link,
-              image: imgUrl
-            });
-          });
-
-          // Regex fallback if XML parser encountered an error and truncated items
-          if (items.length < 2 && /<item[\s>]/i.test(rawText)) {
-            items = [];
-            const itemBlocks = rawText.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
-            itemBlocks.forEach(block => {
-              const titleMatch = block.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
-              const linkMatch = block.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
-              const descMatch = block.match(/<description[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i);
-              const encMatch = block.match(/<(?:enclosure|media:content|media:thumbnail)[^>]+url=["']([^"']+)["']/i);
-              const desc = descMatch ? descMatch[1] : '';
-              const imgUrl = (encMatch ? encMatch[1] : '') || extractImgFromStr(desc);
-
-              items.push({
-                title: cleanTitle(decodeHtml(titleMatch ? titleMatch[1] : 'Shirt')),
-                link: linkMatch ? linkMatch[1].trim() : '#',
-                image: imgUrl
-              });
-            });
-          }
-        }
-
-        const top2 = items.slice(0, 2);
-        if (!top2.length) {
-          el.innerHTML = '<p>No shirts available at the moment.</p>';
-          return;
-        }
-
-        el.innerHTML = '';
-        const grid = document.createElement('div');
-        grid.className = 'shirts-grid';
-
-        top2.forEach(item => {
-          const card = document.createElement('div');
-          card.className = 'shirt-card';
-
-          if (item.image) {
-            const imgLink = document.createElement('a');
-            imgLink.href = item.link;
-            imgLink.target = '_blank';
-            imgLink.rel = 'noopener noreferrer';
-            const img = document.createElement('img');
-            img.src = item.image;
-            img.alt = item.title;
-            imgLink.appendChild(img);
-            card.appendChild(imgLink);
-          }
-
-          const p = document.createElement('p');
-          const a = document.createElement('a');
-          a.href = item.link;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.textContent = item.title;
-          p.appendChild(a);
-          card.appendChild(p);
-
-          grid.appendChild(card);
-        });
-
-        el.appendChild(grid);
-      } catch (err) {
-        el.innerHTML = '<p>Unable to load shirts right now.</p>';
-      }
-    }
-
     loadHomeNews();
-    loadHomeShirts();
   </script>
+  <script src="/shirts.js"></script>
   <script src="/track.js"></script>
 </body>
 </html>
