@@ -21,13 +21,6 @@
     return m ? m[1] : '';
   }
 
-  function formatDate(str) {
-    if (!str) return '';
-    const d = new Date(str);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
   async function loadShirts(container) {
     const limit = parseInt(container.dataset.limit || '2', 10);
     try {
@@ -42,11 +35,9 @@
         items = rawItems.map(it => ({
           title: cleanTitle(it.title),
           link: it.url || it.link || '#',
-          date: formatDate(it.date_published || it.pubDate),
           image: it.imageUrl || it.image || it.thumbnail || extractImg(it.content_html || it.description || it.summary || '')
         }));
       } else {
-        // Parse safely: try sanitized XML first, fall back to HTML parser if truncated
         const safeXml = rawText.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&');
         let doc = new DOMParser().parseFromString(safeXml, 'text/xml');
         let entries = Array.from(doc.querySelectorAll('item, entry'));
@@ -55,15 +46,12 @@
           const safeHtml = rawText.replace(/<(\/?)link\b/gi, '<$1x-link');
           const htmlDoc = new DOMParser().parseFromString(safeHtml, 'text/html');
           const htmlEntries = Array.from(htmlDoc.querySelectorAll('item, entry'));
-          if (htmlEntries.length > entries.length) {
-            entries = htmlEntries;
-          }
+          if (htmlEntries.length > entries.length) entries = htmlEntries;
         }
 
         items = entries.map(entry => {
           const linkTag = entry.querySelector('link, x-link');
           const link = (linkTag?.getAttribute('href') || linkTag?.textContent || '').trim() || '#';
-          const rawDate = entry.querySelector('pubDate, published, updated, date')?.textContent || '';
           const descEl = entry.querySelector('description, summary, content');
           const rawDesc = (descEl?.textContent || '') + ' ' + (descEl?.innerHTML || '');
 
@@ -79,7 +67,6 @@
           return {
             title: cleanTitle(decodeHtml(entry.querySelector('title')?.textContent || 'Shirt')),
             link: link,
-            date: formatDate(rawDate),
             image: imgUrl
           };
         });
@@ -92,6 +79,48 @@
       }
 
       container.innerHTML = '';
+
+      // Home Page layout (titles on left, 1st image on right hugging middle)
+      if (limit <= 2) {
+        const grid = document.createElement('div');
+        grid.className = 'section-grid';
+
+        const leftCol = document.createElement('div');
+        leftCol.className = 'col-left';
+
+        subset.forEach(item => {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = item.link;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = item.title;
+          p.appendChild(a);
+          leftCol.appendChild(p);
+        });
+
+        const rightCol = document.createElement('div');
+        rightCol.className = 'col-right';
+
+        if (subset[0] && subset[0].image) {
+          const imgLink = document.createElement('a');
+          imgLink.href = subset[0].link;
+          imgLink.target = '_blank';
+          imgLink.rel = 'noopener noreferrer';
+          const img = document.createElement('img');
+          img.src = subset[0].image;
+          img.alt = subset[0].title;
+          imgLink.appendChild(img);
+          rightCol.appendChild(imgLink);
+        }
+
+        grid.appendChild(leftCol);
+        grid.appendChild(rightCol);
+        container.appendChild(grid);
+        return;
+      }
+
+      // /shirts page layout (all items, no divider lines, no dates)
       subset.forEach(item => {
         const row = document.createElement('div');
         row.className = 'shirt-item';
@@ -107,14 +136,6 @@
         a.textContent = item.title;
         titleP.appendChild(a);
         textCol.appendChild(titleP);
-
-        if (item.date) {
-          const dateP = document.createElement('p');
-          dateP.className = 'item-date';
-          dateP.textContent = item.date;
-          textCol.appendChild(dateP);
-        }
-
         row.appendChild(textCol);
 
         if (item.image) {

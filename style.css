@@ -57,21 +57,39 @@ h2 a:hover {
   text-decoration: underline;
 }
 
-/* Shirts 2-column layout (Left: text, Right: image at 70% size) */
+/* Unified 2-column layout for Home page sections (Titles on left, recent image on right hugging middle) */
+.section-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-grid .col-left p {
+  margin: 0 0 10px 0;
+}
+
+.section-grid .col-left p:last-child {
+  margin-bottom: 0;
+}
+
+.section-grid .col-right img {
+  width: 70%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+}
+
+/* Shirts page items (no divider lines, images hugging middle) */
 .shirt-item {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid #a5cadbff;
-}
-
-.shirt-item:last-child {
+  padding: 10px 0;
   border-bottom: none;
 }
 
 .shirt-text p {
-  margin: 0 0 6px 0;
+  margin: 0;
 }
 
 .shirt-image img {
@@ -82,6 +100,27 @@ h2 a:hover {
 }
 
 @media (min-width: 768px) {
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    column-gap: 28px;
+    align-items: center;
+  }
+
+  .section-grid .col-left {
+    grid-column: 1;
+  }
+
+  .section-grid .col-right {
+    grid-column: 2;
+    justify-self: start; /* Hugs the middle */
+  }
+
+  .section-grid .col-right img {
+    width: 100%;
+    max-width: 220px;
+  }
+
   .shirt-item {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -95,7 +134,7 @@ h2 a:hover {
 
   .shirt-image {
     grid-column: 2;
-    justify-self: start; /* Hugs the middle of the page */
+    justify-self: start; /* Hugs the middle */
   }
 
   .shirt-image img {

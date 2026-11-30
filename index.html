@@ -42,25 +42,18 @@
 
     <hr>
 
-    <!-- 2. Features Section -->
+    <!-- 2. Features Section (Titles left, 1st image right) -->
     <section>
       <h2><a href="/features">Features</a></h2>
-      <div class="features-list">
-        <!-- 1st Feature: Title left, Image right -->
-        <div class="lead-item">
-          <div class="lead-text">
-            <p><a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">Vic Watson and the best £50 West Ham ever spent</a></p>
-          </div>
-          <div class="lead-image">
-            <a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">
-              <img src="/features/vic-watson-and-the-best-50-west-ham-ever-spent/vic-watson.jpg" alt="Vic Watson">
-            </a>
-          </div>
-        </div>
-
-        <!-- 2nd Feature: Title only (no image) -->
-        <div class="sub-items">
+      <div class="section-grid">
+        <div class="col-left">
+          <p><a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">Vic Watson and the best £50 West Ham ever spent</a></p>
           <p><a href="/features/finding-fortune-west-hams-2015-16-season">Finding Fortune? West Ham's 2015-16 season</a></p>
+        </div>
+        <div class="col-right">
+          <a href="/features/vic-watson-and-the-best-50-west-ham-ever-spent">
+            <img src="/features/vic-watson-and-the-best-50-west-ham-ever-spent/vic-watson.jpg" alt="Vic Watson">
+          </a>
         </div>
       </div>
     </section>
@@ -105,25 +98,51 @@
       return match ? match[1] : '';
     }
 
-    // Load 3 most recent news titles linking to /news#story-slug
+    function extractNewsImg(it, rawHtml) {
+      if (it && (it.imageUrl || it.image || it.thumbnail)) return it.imageUrl || it.image || it.thumbnail;
+      if (rawHtml) {
+        const m = rawHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    // Load 3 most recent news titles in left column, 1st image in right column
     async function loadHomeNews() {
       const el = document.getElementById('home-news');
       try {
-        let items = [];
+        let rawItems = [];
         try {
           const res = await fetch('https://feedserve.adams-paul.workers.dev/ironsallin?format=json');
           if (res.ok) {
             const data = await res.json();
-            items = data.items || [];
+            rawItems = data.items || [];
           }
         } catch (e) {}
 
-        if (!items.length) {
+        let items = [];
+        if (rawItems.length) {
+          items = rawItems.map(it => {
+            const rawHtml = it.content_html || it.content || it.summary || it.description || '';
+            return {
+              title: cleanTitle(it.title),
+              image: extractNewsImg(it, rawHtml)
+            };
+          });
+        } else {
           const fb = await fetch('https://feedgate.adams-paul.workers.dev/ironsallin');
           const xml = new DOMParser().parseFromString(await fb.text(), 'text/xml');
           xml.querySelectorAll('item, entry').forEach(entry => {
+            const rawDesc = entry.getElementsByTagName('content:encoded')[0]?.textContent ||
+                            entry.querySelector('content, description')?.textContent || '';
+            const mediaTag = entry.querySelector('media\\:content, content, enclosure[type*="image"]');
+            const mediaThumb = entry.querySelector('media\\:thumbnail');
+            let imgUrl = mediaTag?.getAttribute('url') || mediaThumb?.getAttribute('url') || '';
+            if (!imgUrl) imgUrl = extractNewsImg(null, rawDesc);
+
             items.push({
-              title: entry.querySelector('title')?.textContent || ''
+              title: cleanTitle(entry.querySelector('title')?.textContent || ''),
+              image: imgUrl
             });
           });
         }
@@ -135,55 +154,37 @@
         }
 
         el.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'section-grid';
 
-        // 1st item: Title left, Image right
-        const first = top3[0];
-        const firstTitle = cleanTitle(first.title);
-        const firstSlug = '/news#' + makeSlug(firstTitle);
+        const leftCol = document.createElement('div');
+        leftCol.className = 'col-left';
 
-        const leadRow = document.createElement('div');
-        leadRow.className = 'lead-item';
+        top3.forEach(item => {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = '/news#' + makeSlug(item.title);
+          a.textContent = item.title;
+          p.appendChild(a);
+          leftCol.appendChild(p);
+        });
 
-        const leadText = document.createElement('div');
-        leadText.className = 'lead-text';
-        const p1 = document.createElement('p');
-        const a1 = document.createElement('a');
-        a1.href = firstSlug;
-        a1.textContent = firstTitle;
-        p1.appendChild(a1);
-        leadText.appendChild(p1);
-        leadRow.appendChild(leadText);
+        const rightCol = document.createElement('div');
+        rightCol.className = 'col-right';
 
-        if (first.image) {
-          const leadImg = document.createElement('div');
-          leadImg.className = 'lead-image';
+        if (top3[0].image) {
           const imgLink = document.createElement('a');
-          imgLink.href = firstSlug;
+          imgLink.href = '/news#' + makeSlug(top3[0].title);
           const img = document.createElement('img');
-          img.src = first.image;
-          img.alt = firstTitle;
+          img.src = top3[0].image;
+          img.alt = top3[0].title;
           imgLink.appendChild(img);
-          leadImg.appendChild(imgLink);
-          leadRow.appendChild(leadImg);
+          rightCol.appendChild(imgLink);
         }
 
-        el.appendChild(leadRow);
-
-        // Remaining 2 items: Titles only (no image)
-        if (top3.length > 1) {
-          const subDiv = document.createElement('div');
-          subDiv.className = 'sub-items';
-          top3.slice(1).forEach(item => {
-            const title = cleanTitle(item.title);
-            const p = document.createElement('p');
-            const a = document.createElement('a');
-            a.href = '/news#' + makeSlug(title);
-            a.textContent = title;
-            p.appendChild(a);
-            subDiv.appendChild(p);
-          });
-          el.appendChild(subDiv);
-        }
+        grid.appendChild(leftCol);
+        grid.appendChild(rightCol);
+        el.appendChild(grid);
       } catch (err) {
         el.innerHTML = '<p><a href="/news">View all recent news &rarr;</a></p>';
       }
