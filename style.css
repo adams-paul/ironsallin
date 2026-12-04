@@ -216,12 +216,20 @@ h3 {
   display: block;
 }
 
-header picture img {
-  width: 100%;
-  height: auto;
-  max-height: 200px;
-  object-fit: cover;
-  object-position: left center;
+.full-width-header {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #f4efe6; /* matches body background or fallback */
+}
+
+.full-width-header picture img {
+    width: 100%;
+    height: auto;
+    max-height: 180px;
+    object-fit: cover;
+    object-position: left center;
+    display: block;
 }
 
 @media (min-width: 768px) {
